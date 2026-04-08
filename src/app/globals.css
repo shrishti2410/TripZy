@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #FAF8F5;
+  --foreground: #1C1917;
+  --page-bg: #FAF8F5;
 }
 
 @theme inline {
@@ -10,17 +11,20 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* TripZy — warm editorial travel magazine palette */
+  --color-brand-50:  #FEF5EF;
+  --color-brand-100: #FDDCCA;
+  --color-brand-200: #FAB896;
+  --color-brand-300: #F59463;
+  --color-brand-400: #EE7440;
+  --color-brand-500: #D4712A;
+  --color-brand-600: #C4622D;
+  --color-brand-700: #A84E22;
+  --color-brand-950: #3D1A08;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }

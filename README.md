@@ -1,36 +1,141 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TripZy
+
+A full-stack flight and hotel booking platform built with Next.js 15, Prisma, and the Travlinq GDS API.
+
+## Features
+
+- **Flight search** — one-way and round-trip (same-carrier through fares + mix & match)
+- **Hotel search** — city-based search with room selection
+- **Complete booking flow** — fare tiers, passenger details, seat selection, add-ons, payment
+- **Authentication** — email/password via NextAuth.js with session management
+- **Bookings dashboard** — view and cancel past bookings
+- **Wishlist** — save flights and hotels for later
+- **Responsive UI** — terracotta design system, works on mobile and desktop
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Framework | Next.js 15 (App Router) |
+| Language | TypeScript |
+| Styling | Tailwind CSS v4 |
+| Database | PostgreSQL (Supabase) |
+| ORM | Prisma |
+| Auth | NextAuth.js v4 |
+| State | Zustand |
+| Data fetching | TanStack Query v5 |
+| GDS API | Travlinq (flight search) |
+| Package manager | pnpm |
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 20+
+- pnpm (`npm install -g pnpm`)
+- A PostgreSQL database (Supabase free tier works)
+- Travlinq API credentials
+
+### Installation
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/shrishti2410/TripZy.git
+cd TripZy
+pnpm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Environment Variables
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Create a `.env.local` file in the project root with the following variables:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```env
+# Database
+DATABASE_URL="postgresql://..."
 
-## Learn More
+# NextAuth
+NEXTAUTH_SECRET="generate-with: openssl rand -base64 32"
+NEXTAUTH_URL="http://localhost:3000"
 
-To learn more about Next.js, take a look at the following resources:
+# Travlinq GDS API
+TRAVLINQ_BASE_URL="https://api.travlinq.provesio.com"
+TRAVLINQ_USERNAME="your-username"
+TRAVLINQ_PASSWORD="your-password"
+TRAVLINQ_COMPANY_CODE="your-company-code"
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+# App
+NEXT_PUBLIC_APP_URL="http://localhost:3000"
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+> **Note:** Never commit `.env` or `.env.local` to version control. They are excluded by `.gitignore`.
 
-## Deploy on Vercel
+### Database Setup
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+# Push schema to your database and generate Prisma client
+pnpm prisma db push
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Run Development Server
+
+```bash
+pnpm dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+## Project Structure
+
+```
+src/
+├── app/
+│   ├── (auth)/          # Login, register pages
+│   ├── (dashboard)/     # Protected dashboard layout
+│   ├── api/             # API routes (flights, hotels, bookings, auth)
+│   ├── booking/         # Multi-step booking flow
+│   │   ├── passengers/  # Step 2: Passenger details
+│   │   ├── seats/       # Step 3: Seat map
+│   │   ├── addons/      # Step 4: Add-ons
+│   │   ├── review/      # Step 5: Review & payment
+│   │   └── confirmation/# Step 6: Booking confirmed
+│   ├── flights/         # Flight search + fare selection
+│   └── hotels/          # Hotel search
+├── components/
+│   ├── booking/         # BookingProgress stepper
+│   ├── flights/         # FlightCard, RoundTripCard, CompactFlightCard
+│   ├── hotels/          # HotelCard
+│   ├── layout/          # Navbar, Footer
+│   ├── payments/        # PaymentStep
+│   └── ui/              # Button, Input, Card, Badge, etc.
+├── hooks/               # useFlights, useHotels, useBookings
+├── lib/                 # Prisma client, auth config, utilities
+├── services/
+│   └── travlinq/        # Travlinq GDS API integration
+├── stores/              # Zustand booking store
+└── types/               # Shared TypeScript types
+```
+
+## Booking Flow
+
+```
+[Search] → [View Fares] → [Passengers] → [Seats] → [Add-ons] → [Review & Pay] → [Confirmation]
+```
+
+1. Search for flights on the home page or `/flights`
+2. Click **View Fares** on any result
+3. Select a fare tier (Value / Flexi / SuperFlexi)
+4. Enter passenger details
+5. Choose a seat on the visual seat map (or skip)
+6. Add optional extras: baggage, meal, insurance, priority boarding
+7. Review the full price breakdown, apply a promo code, and pay
+8. Download your e-ticket or add the flight to your calendar
+
+### Demo Promo Codes
+
+| Code | Discount |
+|---|---|
+| `TRIPZY10` | 10% off base fare |
+| `FIRST200` | ₹200 off |
+
+## License
+
+MIT

@@ -1,0 +1,194 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum FlightClass {
+  ECONOMY
+  BUSINESS
+  FIRST
+}
+
+enum FlightStatus {
+  SCHEDULED
+  DELAYED
+  CANCELLED
+  COMPLETED
+}
+
+enum RoomType {
+  SINGLE
+  DOUBLE
+  SUITE
+}
+
+enum BookingType {
+  FLIGHT
+  HOTEL
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+enum SavedItemType {
+  FLIGHT
+  HOTEL
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+  REFUNDED
+}
+
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  name      String?
+  password  String
+  role      Role      @default(USER)
+  bookings   Booking[]
+  savedItems SavedItem[]
+  reviews    Review[]
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+}
+
+model Flight {
+  id              String        @id @default(cuid())
+  airline         String
+  flightNumber    String        @unique
+  origin          String
+  destination     String
+  departureTime   DateTime
+  arrivalTime     DateTime
+  price           Float
+  totalSeats      Int
+  availableSeats  Int
+  class           FlightClass   @default(ECONOMY)
+  status          FlightStatus  @default(SCHEDULED)
+  stops           Int           @default(0)
+  viaCity         String?
+  bookings        Booking[]
+  createdAt       DateTime      @default(now())
+
+  @@index([origin, destination])
+  @@index([departureTime])
+}
+
+model Hotel {
+  id              String    @id @default(cuid())
+  name            String
+  city            String
+  country         String
+  address         String
+  rating          Float
+  pricePerNight   Float
+  totalRooms      Int
+  availableRooms  Int
+  amenities       String[]
+  images          String[]
+  rooms           Room[]
+  bookings        Booking[]
+  reviews         Review[]
+  createdAt       DateTime  @default(now())
+
+  @@index([city])
+}
+
+model Room {
+  id          String    @id @default(cuid())
+  hotelId     String
+  hotel       Hotel     @relation(fields: [hotelId], references: [id])
+  roomNumber  String
+  type        RoomType  @default(SINGLE)
+  price       Float
+  isAvailable Boolean   @default(true)
+  bookings    Booking[]
+}
+
+model Booking {
+  id            String        @id @default(cuid())
+  userId        String
+  user          User          @relation(fields: [userId], references: [id])
+  type          BookingType
+  flightId      String?
+  flight        Flight?       @relation(fields: [flightId], references: [id])
+  hotelId       String?
+  hotel         Hotel?        @relation(fields: [hotelId], references: [id])
+  roomId        String?
+  room          Room?         @relation(fields: [roomId], references: [id])
+  checkIn       DateTime?
+  checkOut      DateTime?
+  passengers    Int           @default(1)
+  totalPrice    Float
+  status        BookingStatus @default(PENDING)
+  paymentStatus PaymentStatus @default(UNPAID)
+  groupId       String?
+  // Fare & add-ons
+  fareType          String?
+  seatNumber        String?
+  seatPrice         Float     @default(0)
+  mealPreference    String?
+  mealPrice         Float     @default(0)
+  extraBaggage      Int       @default(0)
+  baggagePrice      Float     @default(0)
+  insurance         Boolean   @default(false)
+  insurancePrice    Float     @default(0)
+  priorityBoard     Boolean   @default(false)
+  priorityPrice     Float     @default(0)
+  addonsTotal       Float     @default(0)
+  promoCode         String?
+  promoDiscount     Float     @default(0)
+  pnr               String?
+  passengerName     String?
+  passengerDob      DateTime?
+  passengerPassport String?
+  paymentMethod     String?
+  // JSON fields for external (Travlinq) flights and multi-passenger details
+  externalFlightData Json?
+  passengerDetails   Json?
+  createdAt     DateTime      @default(now())
+
+  @@index([userId])
+  @@index([status])
+  @@index([pnr])
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  hotelId   String
+  hotel     Hotel    @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  rating    Int
+  comment   String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, hotelId])
+  @@index([hotelId])
+}
+
+model SavedItem {
+  id        String        @id @default(cuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      SavedItemType
+  itemId    String
+  createdAt DateTime      @default(now())
+
+  @@unique([userId, type, itemId])
+  @@index([userId])
+}
